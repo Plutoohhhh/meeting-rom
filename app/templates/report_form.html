@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>举报用户</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container-scroller">
+        <div class="container-fluid page-body-wrapper">
+            <div class="main-panel">
+                <div class="content-wrapper">
+                    <div class="row">
+                        <div class="col-md-6 grid-margin stretch-card">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">举报用户</h4>
+                                    <form class="forms-sample" method="POST">
+                                        <div class="form-group">
+                                            <label for="reportType">举报类型</label>
+                                            <select class="form-control" id="reportType" name="report_type" required>
+                                                <option value="0">一般举报</option>
+                                                <option value="1">恶劣举报</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="content">举报内容</label>
+                                            <textarea class="form-control" id="content" name="content" rows="5" placeholder="请详细描述举报原因..." required></textarea>
+                                        </div>
+                                        {% if reservation_id %}
+                                        <input type="hidden" name="reservation_id" value="{{ reservation_id }}">
+                                        {% endif %}
+                                        <input type="hidden" name="reported_user_id" value="{{ reported_user_id }}">
+                                        <button type="submit" class="btn btn-primary mr-2">提交举报</button>
+                                        <a href="{{ url_for('main.home') }}" class="btn btn-light">取消</a>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

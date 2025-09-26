@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Majestic Admin</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/mdi/css/materialdesignicons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+  <!-- endinject -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.png') }}" />
+  <!--  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">-->
+ <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
+<!--  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>-->
+   <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
+
+</head>
+
+<body>
+  <!-- partial -->
+  <div class="row">
+    <div class="col-12 grid-margin">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h4 class="mb-3">會議室預約</h4>
+
+          <div id="roleMessage" class="alert alert-danger d-none" role="alert">
+                您没有权限操作。
+            </div>
+
+          <form id="reservationForm" action="/reserve" method="post" class="form-sample">
+<!--            <div class="row">-->
+<!--              <div class="col-md-6">-->
+<!--                <div class="form-group row">-->
+<!--                  <label class="col-sm-3 col-form-label">日期</label>-->
+<!--                  <div class="col-sm-9">-->
+<!--                    <input type="date" name="date" class="form-control" required />-->
+<!--                  </div>-->
+<!--                </div>-->
+<!--              </div>-->
+<!--            </div>-->
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">單次/批量</label>
+                  <div class="col-sm-9">
+                    <select id="reservationType" name="reservation_type" class="form-select" required>
+                      <option value="single" selected>單次預約</option>
+                      <option value="bulk">批量預約</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Single Date Selection -->
+            <div id="singleDateSection">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label class="col-sm-3 col-form-label">日期</label>
+                    <div class="col-sm-9">
+                      <input type="date" name="date" class="form-control" id="date"/>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bulk Date Selection -->
+            <div id="bulkDateSection" style="display: none;">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label class="col-sm-3 col-form-label">开始日期</label>
+                    <div class="col-sm-9">
+                      <input type="date" id="bulkStartDate" name="bulk_start_date" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label class="col-sm-3 col-form-label">结束日期</label>
+                    <div class="col-sm-9">
+                      <input type="date" id="bulkEndDate" name="bulk_end_date" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label class="col-sm-3 col-form-label">频率</label>
+                    <div class="col-sm-9">
+                      <select id="repeatFrequency" name="repeat_frequency" class="form-select">
+                        <option value="everyday">每天</option>
+                        <option value="weekly">每周</option>
+                        <option value="biweekly">每两周</option>
+                        <option value="monthly">每月</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">开始时间</label>
+                  <div class="col-sm-9">
+                    <input type="time" name="start_time" id="start_time" class="form-control" required />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">结束时间</label>
+                  <div class="col-sm-9">
+                    <input type="time" name="end_time" id="end_time" class="form-control" required />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">会议主题</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="item" class="form-control" placeholder="" required />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">类别</label>
+                  <div class="col-sm-9">
+                    <select class="form-select" name="category" required>
+                      <option disabled selected>請選擇會議類別</option>
+                      <option>内会</option>
+                      <option>外会</option>
+                    </select>
+<!--                    <input type="text" name="category" class="form-control" placeholder="Required items" required />-->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">会议室</label>
+                  <div class="col-sm-9">
+                    <select class="form-select" name="room_id" required>
+                      <option disabled selected>請選擇會議室</option>
+                      {% for room in rooms %}
+                        <option value="{{ room.room_id }}">
+                          {{ room.room_en_name or room.room_ch_name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">联系方式</label>
+                  <div class="col-sm-9">
+                    <input id="reservePhone" type="text" name="phone" class="form-control" placeholder="手機/座機號" required />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">部门</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="department" class="form-control" placeholder="預約部門" required />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">参会人数</label>
+                  <div class="col-sm-9">
+                    <input type="number" name="number_of_people" class="form-control" placeholder=""
+                      required />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="alertBox" class="alert" role="alert" style="display: none;">
+                  <!-- 动态显示的内容 -->
+            </div>
+
+            <div class="d-grid gap-2 d-md-block mt-4">
+              <button class="btn btn-primary btn-lg mb-2" type="submit">預約</button>
+
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>
+    /* 通用 select 样式：黑色边框，黑色文本 */
+    .form-select {
+        border: 1px solid #333;  /* 黑色边框 */
+        color: #333;             /* 默认字体颜色为黑色 */
+        font-size: 1rem;
+        border-radius: 5px;       /* 可选：设置边角圆润 */
+        padding: 10px;             /* 调整内边距 */
+        transition: border-color 0.3s ease;
+    }
+
+    /* 鼠标悬停时边框保持黑色 */
+    .form-select:hover {
+        border-color: #333;
+    }
+
+    /* 设置选项的字体颜色为黑色 */
+    .form-select option {
+        color: #333;
+    }
+    .form-select:focus {
+      border-color: #007bff;
+      box-shadow: 0px 0px 5px rgba(0, 123, 255, 0.25);
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f7f7f7;
+      padding: 20px;
+    }
+
+    .card {
+      border-radius: 10px;
+      background-color: #ffffff;
+      padding: 30px;
+      box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+      font-weight: bold;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-control {
+      border-radius: 5px;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #000;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: #007bff;
+      box-shadow: 0px 0px 5px rgba(0, 123, 255, 0.25);
+    }
+
+    .btn {
+      font-size: 1rem;
+      padding: 10px 20px;
+      border-radius: 5px;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-primary {
+      background-color: #007bff;
+      border-color: #007bff;
+    }
+
+    .btn-primary:hover {
+      background-color: #0056b3;
+    }
+
+    label {
+      font-weight: bold;
+      color: #555;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .mt-4 {
+      margin-top: 1.5rem;
+    }
+
+    .shadow-sm {
+      box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .d-grid {
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+  <!-- container-scroller -->
+  <!-- plugins:js -->
+  <script src="{{ url_for('static', filename='vendors/base/vendor.bundle.base.js') }}"></script>
+  <!-- endinject -->
+  <!-- inject:js -->
+  <script src="{{ url_for('static', filename='js/off-canvas.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/hoverable-collapse.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/template.js') }}"></script>
+  <!-- endinject -->
+  <script>
+
+    const phoneInput = document.getElementById("reservePhone");
+    const phonePattern = /^(\+?\d+(-\d+)?)$/; // 电话号码格式规则
+    var isPhoneValid = false;
+
+    // 电话号码验证
+    phoneInput.addEventListener("input", function () {
+        isPhoneValid = phonePattern.test(phoneInput.value);
+    });
+
+
+    window.onload=function () {
+      const today=new Date().toISOString().split('T')[0];
+      document.getElementById('date').value=today;
+    };
+
+    $(document).ready(function () {
+
+      $.get('/api/get_user_role',function (data) {
+
+          if (data.status === 0){
+            $('#reservationForm').addClass('d-none');
+            document.getElementById('roleMessage').classList.remove('d-none');
+            $('#roleMessage').text("您的账号没有激活，请联系管理员！");
+          }
+
+        });
+
+
+      // Toggle between single and bulk reservation sections
+      $('#reservationType').change(function () {
+        if ($(this).val() === 'bulk') {
+          $('#singleDateSection').hide();
+          $('#bulkDateSection').show();
+        } else {
+          $('#bulkDateSection').hide();
+          $('#singleDateSection').show();
+        }
+      });
+
+      // Form submission logic
+      $('#reservationForm').on('submit', function (e) {
+        e.preventDefault();  // Prevent default form submission
+        <!-- const formData = $(this).serialize();  // Get form data-->
+        const startTime = document.getElementById("start_time").value;
+        const endTime = document.getElementById("end_time").value;
+        const today=new Date();
+
+        if (!isPhoneValid){
+          alert("號碼格式不正確，請重新輸入！, 格式：560-00000，+86-12345678901");
+          return;
+        }
+
+        if (startTime >= endTime) {
+          e.preventDefault();
+          alert("开始时间必须小于结束时间!");
+        } else {
+          const reservationType = $('#reservationType').val();
+          let formData = $(this).serializeArray();
+
+          if (reservationType === 'bulk') {
+            const startDate = new Date($('#bulkStartDate').val());
+            const endDate = new Date($('#bulkEndDate').val());
+            const frequency = $('#repeatFrequency').val();
+
+            // console.log(startDate.toISOString().split('T')[0],today.toISOString().split('T')[0]);
+
+            if (startDate.toISOString().split('T')[0] < today.toISOString().split('T')[0]){
+               e.preventDefault();
+              console.log("11111");
+              alert("开始日期不能在今天以前!");
+              // Swal.fire({
+              //   icon: 'error',
+              //   title: 'Invalid Date Range',
+              //   text: 'Start date must be earlier than end date!',
+              // });
+              return;
+            }
+
+            if (startDate > endDate) {
+              e.preventDefault();
+              // console.log("11111");
+              alert("开始日期必须小于结束日期!");
+              // Swal.fire({
+              //   icon: 'error',
+              //   title: 'Invalid Date Range',
+              //   text: 'Start date must be earlier than end date!',
+              // });
+              return;
+            }
+            // 新增：检查日期范围是否超过21天
+            const timeDiff = endDate.getTime() - startDate.getTime();
+            const dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
+
+            if (dayDiff > 21) {
+              e.preventDefault();
+              alert("批量预约的日期范围不能超过21天!");
+              return;
+            }
+          }else{
+            const date = new Date($('#date').val());
+
+            if (date.toISOString().split('T')[0] < today.toISOString().split('T')[0]){
+               e.preventDefault();
+              console.log("11111");
+              alert("开始日期不能在今天以前!");
+              // Swal.fire({
+              //   icon: 'error',
+              //   title: 'Invalid Date Range',
+              //   text: 'Start date must be earlier than end date!',
+              // });
+              return;
+            }
+
+
+
+          }
+
+          $.post('/reserve_submit', formData, function (response) {
+            // Display appropriate alert based on the response
+            // console.log(formData)
+            if (response.status === 'error') {
+              let alertBox = $('#alertBox');
+              alertBox.removeClass('alert-success').addClass('alert-danger');
+              alertBox.text(response.message);
+              alertBox.show();
+              // Swal.fire({
+              //   icon: 'error',
+              //   title: 'Error',
+              //   text: response.message,
+              // });
+            } else if (response.status === 'success') {
+
+              console.log("ddd");
+              let alertBox = $('#alertBox');
+              alertBox.removeClass('alert-danger').addClass('alert-success');
+              alertBox.text('會議室預約成功！');
+              // alertBox.show();
+              alertBox.fadeIn().delay(1000).fadeOut(function () {
+                $('#reservationForm')[0].reset();
+              });
+              // $('#reservationForm')[0].reset();
+
+              // Swal.fire({
+              //   icon: 'success',
+              //   title: 'Success',
+              //   text: 'Your reservation has been submitted!',
+              // }).then(() => {
+              //   // Clear the form
+              //   $('#reservationForm')[0].reset();
+              // });
+            }
+          }, 'json').fail(function () {
+            let alertBox = $('#alertBox');
+            alertBox.removeClass('alert-danger').addClass('alert-success');
+            alertBox.text('發生錯誤，請重試！');
+            alertBox.show();
+            // Swal.fire({
+            //   icon: 'error',
+            //   title: 'Error',
+            //   text: 'An unexpected error occurred. Please try again.',
+            // });
+          });
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

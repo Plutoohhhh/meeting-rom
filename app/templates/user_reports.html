@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户举报记录</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container-scroller">
+        <div class="container-fluid page-body-wrapper">
+            <div class="main-panel">
+                <div class="content-wrapper">
+                    <div class="row">
+                        <div class="col-lg-12 grid-margin stretch-card">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 class="card-title">用户举报记录 - {{ user.user_name }} ({{ user.user_id }})</h4>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p>一般举报次数: {{ user.normal_report_count }}</p>
+                                            <p>恶劣举报次数: {{ user.severe_report_count }}</p>
+                                        </div>
+                                        <div class="col-md-6 text-right">
+                                            {% if user.is_banned %}
+                                            <span class="badge badge-danger">已封禁</span>
+                                            <button class="btn btn-success btn-sm" onclick="unbanUser('{{ user.user_id }}')">解封</button>
+                                            {% else %}
+                                            <span class="badge badge-success">正常</span>
+                                            <button class="btn btn-danger btn-sm" onclick="banUser('{{ user.user_id }}')">封禁</button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>举报时间</th>
+                                                    <th>举报类型</th>
+                                                    <th>举报内容</th>
+                                                    <th>举报人</th>
+                                                    <th>关联预约</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for report in reports %}
+                                                <tr>
+                                                    <td>{{ report.report_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                                    <td>
+                                                        {% if report.report_type == 0 %}
+                                                        <label class="badge badge-warning">一般举报</label>
+                                                        {% else %}
+                                                        <label class="badge badge-danger">恶劣举报</label>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>{{ report.content }}</td>
+                                                    <td>
+                                                        {% set reporter = User.query.get(report.reporter_id) %}
+                                                        {{ reporter.user_name if reporter else '未知用户' }}
+                                                    </td>
+                                                    <td>
+                                                        {% if report.reservation_id %}
+                                                        <a href="#">查看预约详情</a>
+                                                        {% else %}
+                                                        无关联预约
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% else %}
+                                                <tr>
+                                                    <td colspan="5" class="text-center">暂无举报记录</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function banUser(userId) {
+        if (confirm('确定要封禁此用户吗？')) {
+            fetch(`/admin/ban_user/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    alert(data.message);
+                    location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    }
+
+    function unbanUser(userId) {
+        if (confirm('确定要解封此用户吗？')) {
+            fetch(`/admin/unban_user/${userId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    alert(data.message);
+                    location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    }
+    </script>
+</body>
+</html>

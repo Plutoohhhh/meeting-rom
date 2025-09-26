@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Majestic Admin</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/mdi/css/materialdesignicons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+  <!-- endinject -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.png') }}" />
+
+  <!-- 确保只加载一个版本的Bootstrap -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body>
+
+  <div class="content-wrapper">
+    <div class="row">
+      <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <h4 class="mb-3">用戶管理</h4>
+
+            <div id="roleMessage" class="alert alert-danger d-none" role="alert">
+                您没有权限操作。
+            </div>
+
+            <div class="table-responsive pt-3">
+              <table class="table table-bordered">
+                <thead id="tableHead">
+                <tr>
+                      <th>部门</th>
+                      <th>用户ID</th>
+                      <th>用户名</th>
+                      <th>电话</th>
+                      <th>邮箱</th>
+                      <th>一般举报</th>
+                      <th>恶劣举报</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 编辑用户的弹窗 -->
+    <div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editUserModalLabel">编辑用户信息</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="editUserForm">
+              <input type="hidden" id="user_id">
+              <div class="form-group">
+                <label for="editFirstName">名字</label>
+                <input type="text" class="form-control" id="user_name" required>
+              </div>
+              <div class="form-group">
+                <label for="editProgress">电话</label>
+                <input type="text" class="form-control" id="phone" required>
+              </div>
+              <div class="form-group">
+                <label for="editAmount">邮箱</label>
+                <input type="text" class="form-control" id="email" required>
+              </div>
+              <div class="form-group">
+                <label for="editAmount">部门</label>
+                <input type="text" class="form-control" id="department" required>
+              </div>
+              <div class="form-group">
+                <label for="permission">权限</label>
+                <select class="form-select" id="permission_name" name="permission_name">
+                  <option value="">请选择权限</option>
+                  <option value="admin">管理员</option>
+                  <option value="user">普通用户</option>
+                </select>
+              </div>
+              <div id="alertUpdate" class="alert" role="alert" style="display: none;">
+                  <!-- 动态显示的内容 -->
+              </div>
+              <button type="submit" class="btn btn-primary">提交</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            您确定要删除此用戶吗？該用戶的預約紀錄也將會被刪除。
+            <input type="hidden" id="deleteUserId">
+            <div id="alertDelete" class="alert" role="alert" style="display: none;">
+                    <!-- 动态显示的内容 -->
+              </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+            <button type="button" class="btn btn-danger" id="confirmDelete">删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 用户举报记录模态框 -->
+    <div class="modal fade" id="userReportsModal" tabindex="-1" role="dialog" aria-labelledby="userReportsModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="userReportsModalLabel">用户举报记录 - <span id="modalUserName"></span></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <p>一般举报次数: <span id="modalNormalCount" class="badge bg-info">0</span></p>
+                <p>恶劣举报次数: <span id="modalSevereCount" class="badge bg-danger">0</span></p>
+              </div>
+              <div class="col-md-6 text-end">
+                <span id="modalUserStatus" class="badge bg-success">正常</span>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>举报时间</th>
+                    <th>举报类型</th>
+                    <th>举报内容</th>
+                    <th>举报人</th>
+                  </tr>
+                </thead>
+                <tbody id="modalReportsList">
+                  <tr>
+                    <td colspan="4" class="text-center">加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            <button type="button" class="btn btn-warning" id="banUserBtn">封禁用户</button>
+            <button type="button" class="btn btn-success" id="unbanUserBtn">解封用户</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引入JavaScript库 -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  $(document).ready(function () {
+    // 使用AJAX加载数据
+    $.ajax({
+        url: '/api/admin_get_user_info',
+        type: 'GET',
+        dataType: 'json',
+        success: function (response) {
+            const tableHead = $('#tableHead');
+            const tableBody = $('#tableBody');
+
+            // 清空当前内容
+            tableHead.empty();
+            tableBody.empty();
+
+            // 动态生成表头
+            const headerRow = $('<tr></tr>');
+            response.columns.forEach(column => {
+                headerRow.append(`<th>${column}</th>`);
+            });
+            headerRow.append('<th>操作</th>'); // 添加操作列
+            tableHead.append(headerRow);
+
+            // 动态生成表格行
+            response.data.forEach(item => {
+                const row = `
+                <tr>
+                    <td>${item.department || '无'}</td>
+                    <td>${item.user_id}</td>
+                    <td>${item.user_name}</td>
+                    <td>${item.phone || '无'}</td>
+                    <td>${item.email || '无'}</td>
+                    <td>${item.normal_report_count || 0}</td>
+                    <td>${item.severe_report_count || 0}</td>
+                    <td>
+                        <select class="user-status form-select" data-user_id="${item.user_id}">
+                            <option value="可用" ${item.status === "可用" ? "selected" : ""}>可用</option>
+                            <option value="不可用" ${item.status === "不可用" ? "selected" : ""}>不可用</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn btn-warning edit-btn" data-ope_user_permission="${item.ope_user_permission}" data-user_id="${item.user_id}" data-user_name="${item.user_name}" data-phone="${item.phone}" data-email="${item.email}" data-department="${item.department}" data-permission="${item.permission}">编辑</button>
+                        <button class="btn btn-info report-btn" data-user_id="${item.user_id}" data-user_name="${item.user_name}">举报记录</button>
+                        <button class="btn btn-danger delete-btn" data-user_id="${item.user_id}">删除</button>
+                    </td>
+                </tr>
+                `;
+                tableBody.append(row);
+            });
+
+            // 修改举报记录按钮事件
+            $(document).on('click', '.report-btn', function() {
+                const user_id = $(this).data('user_id');
+                const user_name = $(this).data('user_name');
+                console.log('举报记录按钮被点击，用户ID:', user_id);
+
+                // 设置用户名
+                $('#modalUserName').text(user_name);
+
+                // 显示加载状态
+                $('#modalReportsList').html('<tr><td colspan="4" class="text-center">加载中...</td></tr>');
+
+                // 获取用户举报信息
+                $.ajax({
+                    url: `/admin/user_reports_data/${user_id}`,
+                    type: 'GET',
+                    success: function(response) {
+                        console.log('获取举报记录成功:', response);
+
+                        // 填充用户统计信息
+                        $('#modalNormalCount').text(response.user.normal_report_count || 0);
+                        $('#modalSevereCount').text(response.user.severe_report_count || 0);
+
+                        // 更新用户状态
+                        if (response.user.is_banned) {
+                            $('#modalUserStatus').removeClass('bg-success').addClass('bg-danger').text('已封禁');
+                        } else {
+                            $('#modalUserStatus').removeClass('bg-danger').addClass('bg-success').text('正常');
+                        }
+
+                        // 存储当前用户ID用于封禁/解封操作
+                        $('#userReportsModal').data('user_id', user_id);
+
+                        // 填充举报记录
+                        const reportsList = $('#modalReportsList');
+                        reportsList.empty();
+
+                        if (!response.reports || response.reports.length === 0) {
+                            reportsList.append('<tr><td colspan="4" class="text-center">暂无举报记录</td></tr>');
+                        } else {
+                            response.reports.forEach(report => {
+                                // 确保日期格式正确
+                                let reportTime;
+                                try {
+                                    reportTime = new Date(report.report_time);
+                                    if (isNaN(reportTime.getTime())) {
+                                        // 如果解析失败，使用原始字符串
+                                        reportTime = report.report_time;
+                                    } else {
+                                        reportTime = reportTime.toLocaleString('zh-CN');
+                                    }
+                                } catch (e) {
+                                    reportTime = report.report_time;
+                                }
+
+                                const row = `
+                                    <tr>
+                                        <td>${reportTime}</td>
+                                        <td><span class="badge ${report.report_type === 0 ? 'bg-info' : 'bg-danger'}">${report.report_type === 0 ? '一般举报' : '恶劣举报'}</span></td>
+                                        <td>${report.content || '无具体内容'}</td>
+                                        <td>${report.reporter_name || '未知用户'}</td>
+                                    </tr>
+                                `;
+                                reportsList.append(row);
+                            });
+                        }
+
+                        // 显示模态框
+                        $('#userReportsModal').modal('show');
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('获取举报记录失败:', xhr, status, error);
+                        $('#modalReportsList').html('<tr><td colspan="4" class="text-center">加载失败</td></tr>');
+                        alert('获取举报记录失败: ' + (xhr.responseJSON?.error || error));
+                    }
+                });
+            });
+
+            // 封禁用户按钮
+            $('#banUserBtn').on('click', function() {
+                const user_id = $('#userReportsModal').data('user_id');
+                if (!user_id) return;
+
+                $.ajax({
+                    url: `/admin/ban_user/${user_id}`,
+                    type: 'POST',
+                    success: function(response) {
+                        alert(response.message || '用户已封禁');
+                        $('#userReportsModal').modal('hide');
+                        location.reload(); // 刷新页面
+                    },
+                    error: function(xhr) {
+                        alert(xhr.responseJSON?.error || '封禁用户失败');
+                    }
+                });
+            });
+
+            // 解封用户按钮
+            $('#unbanUserBtn').on('click', function() {
+                const user_id = $('#userReportsModal').data('user_id');
+                if (!user_id) return;
+
+                $.ajax({
+                    url: `/admin/unban_user/${user_id}`,
+                    type: 'POST',
+                    success: function(response) {
+                        alert(response.message || '用户已解封');
+                        $('#userReportsModal').modal('hide');
+                        location.reload(); // 刷新页面
+                    },
+                    error: function(xhr) {
+                        alert(xhr.responseJSON?.error || '解封用户失败');
+                    }
+                });
+            });
+
+            // 监听用户状态的变化事件
+            $(document).on('change', '.user-status', function () {
+                const user_id = $(this).data('user_id');
+                const newUserStatus = $(`.user-status[data-user_id="${user_id}"]`).val();
+
+                // 使用AJAX同步选择的值到后端
+                $.ajax({
+                    url: '/api/admin_update_user',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ user_id: user_id, user_status: newUserStatus }),
+                    success: function () {
+                        console.log('用户数据更新成功');
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('用户数据更新失败:', error);
+                    }
+                });
+            });
+
+            // 绑定删除按钮事件
+            $(document).on('click', '.delete-btn', function () {
+                const user_id = $(this).data('user_id');
+                $('#deleteUserId').val(user_id);
+                $('#deleteModal').modal('show');
+            });
+
+            // 编辑按钮的点击事件
+            $(document).on('click', '.edit-btn', function () {
+                const user_id = $(this).data('user_id');
+                const user_name = $(this).data('user_name');
+                const phone = $(this).data('phone');
+                const email = $(this).data('email');
+                const department = $(this).data('department');
+                const permission = $(this).data('permission');
+                const ope_user_permission = $(this).data('ope_user_permission');
+
+                // 填充弹窗数据
+                $('#user_id').val(user_id);
+                $('#user_name').val(user_name);
+                $('#phone').val(phone);
+                $('#email').val(email);
+                $('#department').val(department);
+                $('#permission_name').val(permission);
+
+                if (ope_user_permission === 'superadmin') {
+                    $('#permission_name').prop('disabled', false);
+                } else {
+                    $('#permission_name').prop('disabled', true);
+                }
+
+                // 显示弹窗
+                $('#editUserModal').modal('show');
+            });
+
+            // 提交编辑表单
+            $('#editUserForm').on('submit', function (e) {
+                e.preventDefault();
+
+                const user_id = $('#user_id').val();
+                const updatedData = {
+                    user_name: $('#user_name').val(),
+                    phone: $('#phone').val(),
+                    email: $('#email').val(),
+                    department: $('#department').val(),
+                    permission_name: $('#permission_name').val()
+                };
+
+                // 发送AJAX请求更新数据
+                $.ajax({
+                    url: `/api/user/${user_id}`,
+                    type: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(updatedData),
+                    success: function (response) {
+                        let alertBox = $('#alertUpdate');
+                        alertBox.removeClass('alert-danger').addClass('alert-success');
+                        alertBox.text('更新成功');
+                        alertBox.fadeIn().delay(1000).fadeOut(function () {
+                            $('#editUserModal').modal('hide');
+                            location.reload();
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('更新失败:', error);
+                        let alertBox = $('#alertUpdate');
+                        alertBox.removeClass('alert-success').addClass('alert-danger');
+                        alertBox.text(xhr.responseJSON.message);
+                        alertBox.show();
+                    }
+                });
+            });
+        },
+        error: function (xhr, status, error) {
+            console.error('数据获取失败:', error);
+            if(xhr.status === 500){
+                document.getElementById('roleMessage').classList.remove('d-none');
+                $('#roleMessage').text(xhr.responseJSON.message);
+            }
+        }
+    });
+
+    // 确认删除操作
+    $('#confirmDelete').on('click', function () {
+        const user_id = $('#deleteUserId').val();
+        $.ajax({
+            url: `/api/user/${user_id}`,
+            type: 'DELETE',
+            success: function () {
+                let alertBox = $('#alertDelete');
+                alertBox.removeClass('alert-danger').addClass('alert-success');
+                alertBox.text('刪除成功');
+                alertBox.fadeIn().delay(1000).fadeOut(function () {
+                    $('#deleteModal').modal('hide');
+                    location.reload();
+                });
+            },
+            error: function (xhr, status, error) {
+                console.error('删除失败:', error);
+            }
+        });
+    });
+});
+  </script>
+
+  <style>
+    /* 修复模态框背景变黑问题 */
+    .modal-backdrop {
+        z-index: 1040;
+    }
+    .modal {
+        z-index: 1050;
+    }
+
+    /* 确保模态框内容可见 */
+    #userReportsModal .modal-content {
+        background-color: white;
+    }
+
+    /* 修复表格样式 */
+    #modalReportsList td {
+        vertical-align: middle;
+        padding: 8px;
+    }
+
+    /* 修复按钮样式 */
+    .btn {
+        margin: 2px;
+    }
+  </style>
+</body>
+
+</html>

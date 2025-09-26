@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>通知管理</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .text-truncate-multiline {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .text-expanded {
+            display: block;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>通知管理</h2>
+
+        <!-- 添加通知表单 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>添加新通知</h5>
+            </div>
+            <div class="card-body">
+                <form id="addNoticeForm">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">通知标题</label>
+                        <input type="text" class="form-control" id="title" required maxlength="100">
+                        <div class="form-text">最多100个字符</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">通知内容</label>
+                        <textarea class="form-control" id="content" rows="3" required maxlength="500"></textarea>
+                        <div class="form-text">最多500个字符</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="start_date" class="form-label">开始日期</label>
+                            <input type="date" class="form-control" id="start_date" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="end_date" class="form-label">结束日期</label>
+                            <input type="date" class="form-control" id="end_date" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加通知</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 通知列表 -->
+        <div class="card">
+            <div class="card-header">
+                <h5>通知列表</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>标题</th>
+                                <th>内容</th>
+                                <th>开始日期</th>
+                                <th>结束日期</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for notice in notices %}
+                            <tr>
+                                <td>{{ notice.title }}</td>
+                                <td>
+                                    <div class="text-truncate-multiline" id="content-{{ notice.notice_id }}">
+                                        {{ notice.content }}
+                                    </div>
+                                    <a href="#" class="toggle-content" data-id="{{ notice.notice_id }}">更多</a>
+                                </td>
+                                <td>{{ notice.start_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ notice.end_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ notice.create_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary edit-notice"
+                                            data-id="{{ notice.notice_id }}"
+                                            data-title="{{ notice.title }}"
+                                            data-content="{{ notice.content }}"
+                                            data-start-date="{{ notice.start_date.strftime('%Y-%m-%d') }}"
+                                            data-end-date="{{ notice.end_date.strftime('%Y-%m-%d') }}">
+                                        <i class="fas fa-edit"></i> 编辑
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-notice" data-id="{{ notice.notice_id }}">
+                                        <i class="fas fa-trash"></i> 删除
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑通知模态框 -->
+    <div class="modal fade" id="editNoticeModal" tabindex="-1" aria-labelledby="editNoticeModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editNoticeModalLabel">编辑通知</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editNoticeForm">
+                        <input type="hidden" id="edit_notice_id" name="notice_id">
+                        <div class="mb-3">
+                            <label for="edit_title" class="form-label">通知标题</label>
+                            <input type="text" class="form-control" id="edit_title" required maxlength="100">
+                            <div class="form-text">最多100个字符</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_content" class="form-label">通知内容</label>
+                            <textarea class="form-control" id="edit_content" rows="3" required maxlength="500"></textarea>
+                            <div class="form-text">最多500个字符</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_start_date" class="form-label">开始日期</label>
+                                <input type="date" class="form-control" id="edit_start_date" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_end_date" class="form-label">结束日期</label>
+                                <input type="date" class="form-control" id="edit_end_date" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="submitEditNotice">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 添加通知表单提交
+            $('#addNoticeForm').on('submit', function(e) {
+                e.preventDefault();
+
+                $.ajax({
+                    url: "{{ url_for('notice.add_notice') }}",
+                    type: "POST",
+                    data: {
+                        title: $('#title').val(),
+                        content: $('#content').val(),
+                        start_date: $('#start_date').val(),
+                        end_date: $('#end_date').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            alert(response.message);
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('添加失败，请稍后重试');
+                    }
+                });
+            });
+
+            // 删除通知
+            $('.delete-notice').on('click', function() {
+                if (!confirm('确定要删除这个通知吗？')) return;
+
+                var noticeId = $(this).data('id');
+                var $button = $(this);
+
+                $.ajax({
+                    url: "{{ url_for('notice.delect_notice', notice_id=0) }}".replace('0', noticeId),
+                    type: "POST",
+                    success: function(response) {
+                        if (response.success) {
+                            alert(response.message);
+                            $button.closest('tr').remove();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('删除失败，请稍后重试');
+                    }
+                });
+            });
+
+            // 编辑通知按钮点击事件
+            $('.edit-notice').on('click', function() {
+                var noticeId = $(this).data('id');
+                var title = $(this).data('title');
+                var content = $(this).data('content');
+                var startDate = $(this).data('start-date');
+                var endDate = $(this).data('end-date');
+
+                $('#edit_notice_id').val(noticeId);
+                $('#edit_title').val(title);
+                $('#edit_content').val(content);
+                $('#edit_start_date').val(startDate);
+                $('#edit_end_date').val(endDate);
+
+                $('#editNoticeModal').modal('show');
+            });
+
+            // 提交编辑通知表单
+            $('#submitEditNotice').click(function() {
+                var noticeId = $('#edit_notice_id').val();
+
+                $.ajax({
+                    url: "{{ url_for('notice.update_notice', notice_id=0) }}".replace('0', noticeId),
+                    type: "POST",
+                    data: {
+                        title: $('#edit_title').val(),
+                        content: $('#edit_content').val(),
+                        start_date: $('#edit_start_date').val(),
+                        end_date: $('#edit_end_date').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            alert(response.message);
+                            $('#editNoticeModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('编辑失败，请稍后重试');
+                    }
+                });
+            });
+
+            // 内容展开/收起功能
+            $('.toggle-content').on('click', function(e) {
+                e.preventDefault();
+                var noticeId = $(this).data('id');
+                var contentElement = $('#content-' + noticeId);
+
+                if (contentElement.hasClass('text-truncate-multiline')) {
+                    contentElement.removeClass('text-truncate-multiline').addClass('text-expanded');
+                    $(this).text('收起');
+                } else {
+                    contentElement.removeClass('text-expanded').addClass('text-truncate-multiline');
+                    $(this).text('更多');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

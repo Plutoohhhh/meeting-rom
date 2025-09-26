@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Majestic Admin</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/mdi/css/materialdesignicons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+  <!-- endinject -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.png') }}" />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.0/css/bootstrap.min.css') }}">
+  <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
+  <title>反馈管理</title>
+</head>
+
+<body>
+  <div class="content-wrapper">
+    <div class="row">
+      <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <h4>反馈管理页面</h4>
+
+            <!-- 搜索表单 -->
+            <form action="/admin/view_feedback" method="POST" class="feedback-form">
+              <label>用户ID: <input type="text" class="form-control" name="user_id" value="{{ user_id }}"></label>
+              <label>开始时间: <input type="date" class="form-control" name="start_date" value="{{ start_date }}"></label>
+              <label>结束时间: <input type="date" class="form-control" name="end_date" value="{{ end_date }}"></label>
+              <label>是否解决:
+                <select name="solved" class="form-select">
+                  <option value="" {% if solved == '' %}selected{% endif %}>全部</option>
+                  <option value="0" {% if solved == '0' %}selected{% endif %}>未解决</option>
+                  <option value="1" {% if solved == '1' %}selected{% endif %}>已解决</option>
+                </select>
+              </label>
+              <button type="submit" class="btn btn-primary">搜索</button>
+            </form>
+
+            <hr>
+
+            <div class="table-responsive pt-3">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th>序号</th>
+                    <th>时间</th>
+                    <th>用户ID</th>
+                    <th>内容</th>
+                    <th>类型</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for feedback in feedbacks %}
+                  <tr>
+                    <!-- 使用 Jinja2 的 loop.index 实现自增序号，从 1 开始 -->
+                    <td>{{ loop.index }}</td>
+                    <td>{{ feedback.time }}</td>
+                    <td>{{ feedback.user_id }}</td>
+                    <td>{{ feedback.info }}</td>
+                    <td>{{ '普通反馈' if feedback.type == 0 else 'Bug反馈' }}</td>
+                    <td>{{ '未解决' if feedback.solved == 0 else '已解决' }}</td>
+                    <td>
+                      {% if feedback.solved == 0 %}
+                      <form action="{{ url_for('admin.solve', info_id=feedback.info_id) }}" method="POST" class="solve-form">
+                        <button type="submit" class="btn btn-warning edit-btn" disabled>标记为已解决</button>
+                      </form>
+                      {% else %}
+                      已解决
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>
+    .feedback-form {
+      display: flex;
+      justify-content: space-between;
+      /* 在子元素間均勻分配間距 */
+      align-items: center;
+      /* 垂直對齊 */
+      gap: 10px;
+      /* 子元素間距 */
+    }
+
+    .feedback-form label {
+      display: flex;
+      flex-direction: column;
+      /* 讓文字和輸入框垂直排列 */
+      flex: 1;
+      /* 平均分配空間 */
+    }
+
+    .feedback-form button {
+      flex-shrink: 0;
+      /* 按鈕不縮小 */
+    }
+  </style>
+
+<script>
+window.onload = function() {
+      // 请求后端检查用户角色
+      fetch('/api/get_user_role')
+        .then(response => response.json())
+        .then(data => {
+          if (data.role === 2) {
+            // 如果用户是 admin，则启用按钮
+            const buttons = document.querySelectorAll('.solve-form .edit-btn');
+            buttons.forEach(button => {
+              button.disabled = false;
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching role status:', error);
+          alert('获取角色状态时发生错误，请稍后重试。');
+        });
+    };
+
+
+</script>
+
+
+</body>
+
+</html>

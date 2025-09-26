@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Forgot Password</title>
+      <link rel="shortcut icon" href="{{ url_for('static', filename='images/img.png') }}" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            text-align: center;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        p {
+            color: #555;
+            line-height: 1.6;
+        }
+        .email-link {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .email-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>忘記密碼?</h2>
+        <p>
+            如果忘記了密碼，請使用註冊郵箱發送需要重置密碼的工號給管理員：
+            <a href="mailto:barry.x.gao@foxconn.com" class="email-link">barry.x.gao@foxconn.com</a>
+        </p>
+        <p>
+            重置的密碼將會回復到你的郵箱，謝謝！
+        </p>
+    </div>
+</body>
+</html>

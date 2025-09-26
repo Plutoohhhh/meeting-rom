@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="600">
+    <title>会议室看板</title>
+    <!-- 引入Bootstrap CSS -->
+    <link rel="stylesheet" href="static/vendor/bootstrap-5.3.0/css/bootstrap.min.css">
+<!--      <link rel="stylesheet" href="{{ url_for('static', filename='vendors/mdi/css/materialdesignicons.min.css') }}">-->
+<!--  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">-->
+<!--  <link rel="stylesheet" href="{{ url_for('static', filename='css/style-custom.css') }}">-->
+
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/img.png') }}" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #53bee8f4;
+            background-image: url('static/billboard_image/MeetingRoom.jpg'); /* 添加背景图片 */
+            background-size: cover;
+            /* background-position: center; */
+            background-repeat: no-repeat;
+        }
+
+        /* 美化后的电子时钟样式 */
+        .namespace-digital-clock {
+            position: fixed;
+            top: 10px;
+            left: 80px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+<!--            background: linear-gradient(135deg, #1e3c72, #2a5298); /* 渐变背景 */-->
+            background: rgba(0, 0, 0, 0.5); /* 渐变背景 */
+            padding: 10px 15px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.4); /* 阴影效果 */
+            text-align: center;
+            line-height: 1.6;
+            font-family: 'Courier New', Courier, monospace; /* 等宽字体风格 */
+            border: 2px solid rgba(255, 255, 255, 0.6); /* 白色半透明边框 */
+            z-index: 10;
+        }
+
+        /* 蒙板样式 */
+        .namespace-overlay2 {
+            position: absolute;
+            top: 0;
+            left: 20px;
+            right: 20px;
+            height: 68px;
+            z-index: -1; /* 使其位于内容下面 */
+            opacity: 0.8; /* 半透明效果 */
+        }
+
+        .namespace-overlay2.green {
+            background-color: lawngreen;
+        }
+
+        .namespace-overlay2.red {
+            background-color: orangered;
+        }
+
+        .namespace-overlay {
+            position: fixed;
+            top: 171px;
+            left: 40px;
+            right: 40px;
+            height: 100vh;
+            background-color: rgba(185, 185, 185, 0.8); /* 半透明黑色 */
+            z-index: 1;
+        }
+
+        .namespace-container-fluid {
+            position: relative;
+            padding: 20px;
+            z-index: 2;
+        }
+
+        .namespace-top-right-button {
+            position: absolute;
+            margin-top: 40px;
+            {#width: 100px;#}
+            {#height: 100px;#}
+            top: 7px;
+            right: 40px;
+            padding: 3px 10px;
+            font-size: 40px;
+            background-color: #0b5ed7; /* 蓝色背景 */
+            color: white; /* 白色文字 */
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            z-index: 4; /* 确保按钮在蒙版的前面 */
+        }
+
+        /* 鼠标悬停效果 */
+        .namespace-top-right-button:hover {
+            background-color: rgba(111, 186, 244, 0.2);
+        }
+
+        /* 表格美化 */
+        .namespace-table {
+            background-color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+            color: #333;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .namespace-table thead th {
+            background-color: #007bff;
+            color: white;
+            border-bottom: 2px solid #007bff;
+            padding: 8px;
+        }
+
+        .namespace-table tbody tr:hover {
+            background-color: #e0e0e0;
+        }
+
+        .namespace-table td, .namespace-table th {
+            padding: 8px;
+            border: none; /* 去掉表格线条 */
+        }
+
+        /* 顶部标签栏 */
+        .nav-tabs {
+            margin-top: 90px; /* 下移标签栏 */
+            border-bottom: none; /* 去掉底部边框 */
+            position: relative;
+            z-index: 5;
+        }
+
+        .nav-tabs .nav-link {
+            border: none; /* 去掉边框 */
+            border-bottom: 2px solid transparent; /* 底部边框透明 */
+        }
+
+        .nav-tabs .nav-link.active {
+            border-bottom: 2px solid #007bff; /* 激活状态底部边框 */
+        }
+
+        .namespace-main-content {
+            padding: 20px;
+            margin-top: 20px;
+            position: relative;
+            font-family: Arial, sans-serif;
+            z-index: 5;
+        }
+
+        .namespace-meeting-details {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: none;
+<!--            border: 1px solid #ddd;-->
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .namespace-meeting-details p {
+            margin: 8px 0;
+            font-size: 18px;
+            color: #555;
+        }
+
+        .namespace-room-status {
+            font-size: 24px;
+            font-weight: bold;
+            color: rgb(102,46,255);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+      .namespace-brand-logo-custom {
+          width: 150px; /* 设置图片的宽度，例如120px，可以根据需要调整 */
+          height: auto; /* 保持图片的纵横比 */
+          max-width: 100%; /* 确保图片不会超出容器宽度 */
+          margin-bottom: 10px;
+          margin-left: -4px;
+        }
+
+
+    </style>
+</head>
+<body>
+
+
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="loginModalLabel">Login</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="auth-form-light text-left py-5 px-4 px-sm-5">
+            <div class="brand-logo">
+              <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="logo" class="namespace-brand-logo-custom">
+            </div>
+            <h4>Hello! Let's get started</h4>
+            <h6 class="font-weight-light">Sign in to continue.</h6>
+
+            <div class="alert alert-danger" role="alert" id="loginStatus" style="display: none"></div>
+            <!-- Login form -->
+            <div class="pt-3">
+              <div class="form-group">
+                <input type="text" id="username" class="form-control form-control-lg" placeholder="User ID">
+              </div>
+              <div class="form-group">
+                <input type="password" id="password" class="form-control form-control-lg" placeholder="Password">
+              </div>
+              <div class="mt-3">
+                <button onclick="login()" class="btn btn-block btn-primary btn-lg font-weight-medium auth-form-btn">SIGN IN</button>
+              </div>
+              <div class="my-2 d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                  <label class="form-check-label text-muted">
+                    <input type="checkbox" class="form-check-input"> Keep me signed in
+                  </label>
+                </div>
+                <a href="{{ url_for('main.forget') }}" class="auth-link text-black">Forgot password?</a>
+              </div>
+              <div class="text-center mt-4 font-weight-light">
+                Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-primary">Create</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+    <div class="namespace-overlay"></div>
+
+<!--    <a href="{{ url_for('auth.login') }}" class="namespace-top-right-button" id="loginButton">预约 ➡️</a>-->
+    <button id="loginButton" class="namespace-top-right-button">预约 ➡️</button>
+
+    <div class="namespace-container-fluid">
+        <!-- 顶部图片
+        <img src="image/MeetingRoom5.jpeg" alt="Header Image" class="header-image"> -->
+        <div class="namespace-digital-clock" id="digitalClock">
+            YYYY-MM-DD <span>HH:MM:SS</span>
+        </div>
+
+        <!-- 会议室选择标签栏 -->
+        <ul class="nav nav-tabs mb-3" id="roomTabs"></ul>
+
+        <!-- 会议室使用情况表格 -->
+        <div class="namespace-main-content" id="mainContent">
+            <div class="namespace-overlay2" id="statusOverlay"></div>
+            <h2 class="namespace-room-status">当前选择：会议室A</h2>
+            <div class="namespace-meeting-details">
+                <p id="meetingDepartment"></p>
+                <p id="meetingContact"></p>
+                <p id="meetingNote"></p>
+            </div>
+            <table class="namespace-table table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">日期</th>
+                        <th scope="col">时间段</th>
+                        <th scope="col">类别</th>
+                        <th scope="col">事项</th>
+                        <th scope="col">主要参会人员</th>
+                        <th scope="col">参会人数</th>
+                        <th scope="col">预约人</th>
+                        <th scope="col">联系方式</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTableBody">
+                    <!-- 动态填充表格内容 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+
+    <!-- 引入Bootstrap JS -->
+    <script src="static/vendor/bootstrap-5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
+    <script>
+
+        // 在弹窗打开时动态加载特定CSS
+$('#loginModal').on('show.bs.modal', function () {
+    $('head').append('<link rel="stylesheet" href="/static/css/style-custom.css" id="modal-style">');
+});
+
+// 在弹窗关闭时移除特定CSS
+$('#loginModal').on('hidden.bs.modal', function () {
+    $('#modal-style').remove();
+});
+
+
+    document.getElementById('loginButton').addEventListener('click', function () {
+      // Send AJAX request to check login status
+      fetch('/login_test', {
+        method: 'GET',
+      })
+        .then(response => {
+          if (response.redirected) {
+            window.location.href = response.url;
+          } else {
+            return response.json();
+          }
+        })
+        .then(data => {
+          if (data && data.logged_in === false) {
+            // User not logged in, show the modal
+            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+            loginModal.show();
+          }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+
+    function login() {
+      const username = $('#username').val();
+      const password = $('#password').val();
+
+      // Send AJAX request to Flask
+      $.ajax({
+        url: '/login_submit',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ username: username, password: password }),
+        success: function(response) {
+          // Login successful, redirect to the home page
+          window.location.href = response.redirect_url;
+        },
+        error: function(xhr) {
+          // Display error message
+          const response = xhr.responseJSON;
+          $('#loginStatus').text(response.message).show();
+        }
+      });
+    }
+
+
+        function updateClock() {
+            const now = new Date();
+
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const date = `${year}-${month}-${day}`;
+
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const time = `${hours}:${minutes}:${seconds}`;
+
+            // 使用 <br> 分行顯示日期和時間
+            document.getElementById('digitalClock').innerHTML = `${date}<br>${time}`;
+        }
+
+        setInterval(updateClock, 1000); // 每秒更新一次時鐘
+        updateClock(); // 初始化時鐘顯示
+
+        // 会议室数据
+        let currentRoomIndex = 0;
+        let rooms = []; // 将 rooms 定义为空，后续动态填充
+        let lastTabClickTime = 0; // 记录上次点击时间
+        const AUTO_SWITCH_DELAY = 60000; // 60秒
+
+        async function fetchRoomsData() {
+            try {
+                const response = await fetch('/api/data');
+                if (!response.ok) {
+                    throw new Error('网络响应失败');
+                }
+                rooms = await response.json();
+                generateRoomTabs();
+                switchRoom();
+            } catch (error) {
+                console.error('获取会议室数据失败:', error);
+            }
+        }
+
+        function generateRoomTabs() {
+            const roomTabs = document.getElementById('roomTabs');
+            roomTabs.innerHTML = '';
+            rooms.forEach(room => {
+                const li = document.createElement('li');
+                li.className = 'nav-item';
+                const a = document.createElement('a');
+                a.className = 'nav-link';
+                a.href = '#';
+                a.setAttribute('data-room', room.name);
+                a.textContent = room.name;
+                li.appendChild(a);
+                roomTabs.appendChild(li);
+            });
+
+            // 添加事件委托，监听所有动态生成的会议室标签点击事件
+            document.getElementById('roomTabs').addEventListener('click', (event) => {
+                if (event.target && event.target.matches('.nav-link')) {
+                    const roomName = event.target.getAttribute('data-room');
+                    const room = rooms.find(r => r.name === roomName);
+                    showRoomSchedule(room);
+
+                    // 更新点击时间并暂停自动切换60秒
+                    lastTabClickTime = Date.now();
+                }
+            });
+        }
+
+        function showRoomSchedule(room) {
+            const mainContent = document.getElementById('mainContent');
+            const overlay2 = document.getElementById('statusOverlay');
+
+            // 获取当前日期和时间
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1; // 月份是从0开始的，所以加1
+            const currentDate = now.getDate();
+            const currentHour = now.getHours();
+            const currentMinutes = now.getMinutes();
+
+            // 日期格式化函数，将日期格式化为 YYYY-MM-DD 以匹配数据
+            const formatDate = date => {
+                const [year, month, day] = date.split('-').map(Number);
+                return { year, month, day };
+            };
+
+            // 检查当前时间和日期是否有会议进行
+            let currentMeeting = null;
+
+            room.schedule.forEach(s => {
+                const meetingDate = formatDate(s.date);
+
+                // 首先判断日期是否匹配
+                if (meetingDate.year === currentYear && meetingDate.month === currentMonth && meetingDate.day === currentDate) {
+                    // 提取会议时间段的开始和结束时间
+                    const [startHour, startMinutes] = s.time.split('-')[0].split(':').map(Number);
+                    const [endHour, endMinutes] = s.time.split('-')[1].split(':').map(Number);
+
+                    // 判断当前时间是否在该时间段内
+                    if ((currentHour > startHour || (currentHour === startHour && currentMinutes >= startMinutes)) &&
+                        (currentHour < endHour || (currentHour === endHour && currentMinutes <= endMinutes))) {
+                        currentMeeting = s;
+                    }
+                }
+            });
+
+            // 更新页面显示
+            if (currentMeeting) {
+                mainContent.querySelector('.namespace-room-status').textContent = `当前会议进行中: ${currentMeeting.category} - ${currentMeeting.item} - ${currentMeeting.department}`;
+                overlay2.classList.remove('green');
+                overlay2.classList.add('red'); // 会议进行中，设置蒙板为红色
+            } else {
+                mainContent.querySelector('.namespace-room-status').textContent = '当前会议室状态: OPEN';
+                overlay2.classList.remove('red');
+                overlay2.classList.add('green'); // 会议室空闲，设置蒙板为绿色
+            }
+
+            // 动态填充表格内容
+            const tableBody = document.getElementById('scheduleTableBody');
+            tableBody.innerHTML = room.schedule.map(s => `
+                <tr>
+                    <td>${s.date}</td>
+                    <td>${s.time}</td>
+                    <td>${s.category}</td>
+                    <td>${s.item}</td>
+                    <td>${s.department}</td>
+                    <td>${s.number_of_people}</td>
+                    <td>${s.reserve_user_name}</td>
+                    <td>${s.reserve_user_phone}</td>
+                </tr>
+            `).join('');
+
+            // 更新标签页的激活状态
+            const tabs = document.querySelectorAll('#roomTabs .nav-link');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-room') === room.name) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+
+        function switchRoom() {
+            const now = Date.now();
+            // 检查是否需要暂停自动切换
+            if (now - lastTabClickTime < AUTO_SWITCH_DELAY) {
+                return; // 如果在60秒内点击了标签页，则不切换
+            }
+
+            const room = rooms[currentRoomIndex];
+            showRoomSchedule(room);
+            currentRoomIndex = (currentRoomIndex + 1) % rooms.length;
+        }
+
+        // 初始化
+        fetchRoomsData();
+
+        // 每5秒切换一次
+        setInterval(switchRoom, 10000);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 判斷是否為手機設備
+            function isMobileDevice() {
+                return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            }
+
+            function openFullscreen() {
+                const elem = document.documentElement;
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) { // Safari
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) { // IE11
+                    elem.msRequestFullscreen();
+                } else {
+                    console.warn('Full-screen API not supported');
+                }
+            }
+
+            // 只在手機設備自動進入全屏
+            if (isMobileDevice()) {
+                console.log('Mobile device detected. Attempting fullscreen...');
+                // 嘗試在3秒後自動進入全屏
+                setTimeout(openFullscreen, 3000);
+                // 點擊頁面任意位置進入全屏，適用於任何設備
+                document.body.addEventListener('click', openFullscreen);
+            } else {
+                console.log('Not a mobile device. Fullscreen not triggered.');
+            }
+        });
+    </script>
+</body>
+</html>

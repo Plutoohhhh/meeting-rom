@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Majestic Admin</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/mdi/css/materialdesignicons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+  <!-- endinject -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.png') }}" />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.0/css/bootstrap.min.css') }}">
+</head>
+
+<body>
+
+  <div class="content-wrapper">
+
+
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" role="dialog" aria-labelledby="addRoomModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addRoomModalLabel">修改密码</h5>
+            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form id="changePasswordForm">
+              <div class="form-group">
+                <label for="oPass">原密码</label>
+                <input type="password" class="form-control" id="oPass" required>
+              </div>
+              <div class="form-group">
+                <label for="newPass">新密码</label>
+                <input type="password" class="form-control" id="newPass" required>
+              </div>
+              <div class="form-group">
+                <label for="newCPass">确认密码</label>
+                <input type="password" class="form-control" id="newCPass" required>
+              </div>
+
+              <div id="alertAdd" class="alert" role="alert" style="display: none;">
+                  <!-- 动态显示的内容 -->
+              </div>
+
+              <button type="submit" class="btn btn-primary mt-3">提交</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="row">
+
+      <div class="col-12 grid-margin">
+        <div class="col-12 grid-margin">
+          <div class="card">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-lg-12 d-flex justify-content-between align-items-center">
+                  <h4 class="mb-3">用户信息</h4>
+
+                  <button class="btn btn-success" id="changePasswordBtn">密码修改</button>
+                </div>
+              </div>
+<!--              <h4 class="md-3">用户信息</h4>-->
+<!--              <button class="btn btn-success" id="addRoomBtn">密码修改</button>-->
+              <form id="userInfoForm" class="form-sample">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-3 col-form-label">用户ID</label>
+                      <div class="col-sm-9">
+                        <input type="text" id="user_id" name="user_id" class="form-control" readonly />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-3 col-form-label">用户名</label>
+                      <div class="col-sm-9">
+                        <input type="text" id="user_name" name="user_name" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-3 col-form-label">手机号</label>
+                      <div class="col-sm-9">
+                        <input type="text" id="phone" name="phone" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-3 col-form-label">邮箱</label>
+                      <div class="col-sm-9">
+                        <input type="email" id="email" name="email" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-3 col-form-label">部门</label>
+                      <div class="col-sm-9">
+                        <input type="text" id="department" name="department" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="button" id="saveBtn" class="btn btn-primary">保存更改</button>
+                <div id="resultMessage" style="display: none;" class="mt-2 alert alert-info"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <style>
+    .form-control {
+      border-radius: 5px;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #000;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: #007bff;
+      box-shadow: 0px 0px 5px rgba(0, 123, 255, 0.25);
+    }
+  </style>
+  <!-- content-wrapper ends -->
+  <!-- partial:../../partials/_footer.html -->
+
+  <!-- partial -->
+
+  <!-- container-scroller -->
+  <!-- plugins:js -->
+  <script src="{{ url_for('static', filename='vendors/base/vendor.bundle.base.js') }}"></script>
+  <!-- endinject -->
+  <!-- inject:js -->
+  <script src="{{ url_for('static', filename='js/off-canvas.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/hoverable-collapse.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/template.js') }}"></script>
+  <!-- endinject -->
+
+  <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
+  <script>
+    $(document).ready(function () {
+
+      $('#changePasswordBtn').on('click', function () {
+          $('#changePasswordModal').modal('show');
+        });
+
+
+      $('#changePasswordForm').on('submit', function (e) {
+          e.preventDefault();
+
+          const oPass = $('#oPass').val();
+          const nPass = $('#newPass').val();
+          const nCPass = $('#newCPass').val();
+          const newRoomData = { oPass: oPass, nPass: nPass, nCPass: nCPass };
+
+          // 发送AJAX请求添加新会议室
+          $.ajax({
+            url: '/api/changePassword',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(newRoomData),
+            success: function () {
+
+            let alertBox = $('#alertAdd');
+            alertBox.removeClass('alert-danger').addClass('alert-success');
+            alertBox.text('修改成功！');
+            // alertBox.show();
+            alertBox.fadeIn().delay(1000).fadeOut(function () {
+              $('#changePasswordModal').modal('hide');
+              // location.reload(); // 添加成功后刷新页面
+            });
+
+              // $('#addRoomModal').modal('hide');
+              // location.reload(); // 添加成功后刷新页面
+            },
+            error: function (xhr, status, error) {
+              console.error('添加失败:', error);
+
+
+              let alertBox = $('#alertAdd');
+              alertBox.removeClass('alert-success').addClass('alert-danger');
+              alertBox.text(xhr.responseJSON.message);
+              alertBox.show();
+
+              // Swal.fire({
+              //       icon: 'error',
+              //       title: '更新失败',
+              //       html: `<p>错误状态: ${xhr.status}</p><p>错误信息: ${xhr.responseText.message || error}</p>`,
+              //       confirmButtonText: '关闭',
+              //     });
+            }
+          });
+        });
+
+
+      // 获取用户信息
+      $.ajax({
+        url: '/api/user_info',
+        type: 'GET',
+        dataType: 'json',
+        success: function (response) {
+          $('#user_id').val(response.user_id);
+          $('#user_name').val(response.user_name);
+          $('#phone').val(response.phone);
+          $('#email').val(response.email);
+          $('#department').val(response.department);
+        },
+        error: function () {
+          alert('无法获取用户信息');
+        }
+      });
+
+      // 保存更改
+      $('#saveBtn').click(function () {
+        const updatedInfo = {
+          user_name: $('#user_name').val(),
+          phone: $('#phone').val(),
+          email: $('#email').val(),
+          department: $('#department').val()
+        };
+
+        $.ajax({
+          url: '/api/update_user_info',
+          type: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(updatedInfo),
+          success: function (response) {
+            $('#resultMessage').text(response.message).fadeIn().delay(2000).fadeOut();
+          },
+          error: function () {
+            $('#resultMessage').text('更新失败').fadeIn().delay(2000).fadeOut();
+          }
+        });
+      });
+    });
+  </script>
+
+
+
+
+</body>
+
+</html>

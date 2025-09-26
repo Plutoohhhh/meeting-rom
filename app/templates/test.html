@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Login</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/mdi/css/materialdesignicons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+  <!-- endinject -->
+  <!-- plugin css for this page -->
+  <!-- End plugin css for this page -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/img.png') }}" />
+</head>
+
+<style>
+  .brand-logo-custom {
+  width: 150px; /* 设置图片的宽度，例如120px，可以根据需要调整 */
+  height: auto; /* 保持图片的纵横比 */
+  max-width: 100%; /* 确保图片不会超出容器宽度 */
+  margin-bottom: 10px;
+  margin-left: -4px;
+}
+
+</style>
+
+<body>
+
+
+<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+  Launch demo modal
+</button>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        ...
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Main content of the page -->
+  <div class="container">
+    <button id="loginButton" class="btn btn-primary">Login</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="loginModalLabel">Login</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="auth-form-light text-left py-5 px-4 px-sm-5">
+            <div class="brand-logo">
+              <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="logo" class="brand-logo-custom">
+            </div>
+            <h4>Hello! Let's get started</h4>
+            <h6 class="font-weight-light">Sign in to continue.</h6>
+
+            <div class="alert alert-danger" role="alert" id="loginStatus" style="display: none"></div>
+            <!-- Login form -->
+            <div class="pt-3">
+              <div class="form-group">
+                <input type="text" id="username" class="form-control form-control-lg" placeholder="User ID">
+              </div>
+              <div class="form-group">
+                <input type="password" id="password" class="form-control form-control-lg" placeholder="Password">
+              </div>
+              <div class="mt-3">
+                <button onclick="login()" class="btn btn-block btn-primary btn-lg font-weight-medium auth-form-btn">SIGN IN</button>
+              </div>
+              <div class="my-2 d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                  <label class="form-check-label text-muted">
+                    <input type="checkbox" class="form-check-input"> Keep me signed in
+                  </label>
+                </div>
+                <a href="{{ url_for('main.forget') }}" class="auth-link text-black">Forgot password?</a>
+              </div>
+              <div class="text-center mt-4 font-weight-light">
+                Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-primary">Create</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Required JS for Bootstrap and jQuery -->
+  <script src="{{ url_for('static', filename='vendors/base/vendor.bundle.base.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/off-canvas.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/hoverable-collapse.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/template.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
+
+  <script>
+
+
+
+    // Check if the user is already logged in
+    document.getElementById('loginButton').addEventListener('click', function () {
+      // Send AJAX request to check login status
+      fetch('/login_test', {
+        method: 'GET',
+      })
+        .then(response => {
+          if (response.redirected) {
+            window.location.href = response.url;
+          } else {
+            return response.json();
+          }
+        })
+        .then(data => {
+          if (data && data.logged_in === false) {
+            // User not logged in, show the modal
+            var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+            loginModal.show();
+          }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+
+    // document.getElementById('loginButton').addEventListener('click', function () {
+    //   var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+    //   loginModal.show();
+    // });
+
+    // Login function
+    function login() {
+      const username = $('#username').val();
+      const password = $('#password').val();
+
+      // Send AJAX request to Flask
+      $.ajax({
+        url: '/login_submit',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ username: username, password: password }),
+        success: function (response) {
+          // Login successful, redirect to the home page
+          window.location.href = response.redirect_url;
+        },
+        error: function (xhr) {
+          // Display error message
+          const response = xhr.responseJSON;
+          $('#loginStatus').text(response.message).show();
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Majestic Admin</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/mdi/css/materialdesignicons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors/base/vendor.bundle.base.css') }}">
+  <!-- endinject -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.png') }}" />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.0/css/bootstrap.min.css') }}">
+  <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
+
+
+
+</head>
+
+<body>
+
+
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        ...
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="content-wrapper">
+    <div class="row">
+      <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card">
+          <div class="card-body">
+            <h4 class="mb-3">預約管理</h4>
+            <!--{#                  <p class="card-description">#}-->
+            <!--{#                    Add class <code>.table-bordered</code>#}-->
+            <!--{#                  </p>#}-->
+
+            <div id="roleMessage" class="alert alert-danger d-none" role="alert">
+                您没有权限查看。
+            </div>
+
+
+            <div class="table-responsive pt-3 d-none" id="tableinfo">
+              <table class="table table-bordered">
+                <thead id="tableHead">
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 编辑用户的弹窗 -->
+    <div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editUserModalLabel">编辑预约信息</h5>
+            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form id="editReserveForm">
+              <input type="hidden" id="reserve_id">
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label for="room_en_name">会议室</label>
+                    <select class="form-select" name="room_en_name" id="room_en_name" required>
+                      <option disabled selected>Select a room</option>
+                      {% for room in rooms %}
+                        <option value="{{ room.room_en_name }}">
+                          {{ room.room_en_name or room.room_ch_name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="date">日期</label>
+                    <input type="date" name="date" id="date" class="form-control" required />
+                  </div>
+                </div>
+              </div>
+
+<!--              <div class="form-group">-->
+<!--                <label for="room_en_name">会议室</label>-->
+<!--                <select class="form-select" name="room_en_name" id="room_en_name" required>-->
+<!--                  <option disabled selected>Select a room</option>-->
+<!--                  {% for room in rooms %}-->
+<!--                    <option value="{{ room.room_en_name }}">-->
+<!--                      {{ room.room_en_name or room.room_ch_name }}-->
+<!--                    </option>-->
+<!--                  {% endfor %}-->
+<!--                </select>-->
+<!--              </div>-->
+<!--              <div class="form-group">-->
+<!--                <label for="date">日期</label>-->
+<!--                <input type="date" name="date" id="date" class="form-control" required />-->
+<!--              </div>-->
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label for="start_time">开始时间</label>
+                    <input type="time" name="start_time" id="start_time" class="form-control" required />
+                  </div>
+                </div>
+                <div class="col-md-6 row">
+                  <div class="form-group">
+                    <label for="end_time">结束时间</label>
+                    <input type="time" name="end_time" id="end_time" class="form-control" required />
+                  </div>
+                </div>
+              </div>
+
+<!--              <div class="form-group">-->
+<!--                <label for="start_time">开始时间</label>-->
+<!--                <input type="time" name="start_time" id="start_time" class="form-control" required />-->
+<!--              </div>-->
+<!--              <div class="form-group">-->
+<!--                <label for="end_time">结束时间</label>-->
+<!--                <input type="time" name="end_time" id="end_time" class="form-control" required />-->
+<!--              </div>-->
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label class="col-sm-3 col-form-label">类别</label>
+                    <select class="form-select" id="category" required>
+                      <option disabled selected>Select Category</option>
+                      <option>内会</option>
+                      <option>外会</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label for="number_of_people">参会人数</label>
+                    <input type="number" class="form-control" id="number_of_people" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group row">
+                    <label for="item">事项</label>
+                    <input type="text" class="form-control" id="item" required>
+                  </div>
+                </div>
+              </div>
+
+<!--              <div class="form-group">-->
+<!--                <label class="col-sm-3 col-form-label">类别</label>-->
+<!--                <select class="form-select" id="category" required>-->
+<!--                  <option disabled selected>Select Category</option>-->
+<!--                  <option>内会</option>-->
+<!--                  <option>外会</option>-->
+<!--                </select>-->
+<!--              </div>-->
+<!--              <div class="form-group">-->
+<!--                <label for="item">事项</label>-->
+<!--                <input type="text" class="form-control" id="item" required>-->
+<!--              </div>-->
+<!--              <div class="form-group">-->
+<!--                <label for="number_of_people">参会人数</label>-->
+<!--                <input type="number" class="form-control" id="number_of_people" required>-->
+<!--              </div>-->
+
+                <div id="alertBox" class="alert" role="alert" style="display: none;">
+                  <!-- 动态显示的内容 -->
+                </div>
+
+              <button type="submit" class="btn btn-primary">提交</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* 通用 select 样式：黑色边框，黑色文本 */
+    .form-select {
+        border: 1px solid #333;  /* 黑色边框 */
+        color: #333;             /* 默认字体颜色为黑色 */
+        font-size: 1rem;
+        border-radius: 5px;       /* 可选：设置边角圆润 */
+        padding: 10px;             /* 调整内边距 */
+        transition: border-color 0.3s ease;
+    }
+
+    /* 鼠标悬停时边框保持黑色 */
+    .form-select:hover {
+        border-color: #333;
+    }
+
+    /* 设置选项的字体颜色为黑色 */
+    .form-select option {
+        color: #333;
+    }
+    .form-select:focus {
+      border-color: #007bff;
+      box-shadow: 0px 0px 5px rgba(0, 123, 255, 0.25);
+    }
+    .form-control {
+      border-radius: 5px;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #000;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: #007bff;
+      box-shadow: 0px 0px 5px rgba(0, 123, 255, 0.25);
+    }
+  </style>
+
+
+  <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          您确定要删除此记录吗？
+          <input type="hidden" id="deleteUserId">
+          <div id="alertDelete" class="alert" role="alert" style="display: none;">
+                  <!-- 动态显示的内容 -->
+            </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-danger" id="confirmDelete">删除</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='vendors/base/vendor.bundle.base.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/off-canvas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/hoverable-collapse.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/template.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/jquery-3.6.0.min.js') }}"></script>
+
+    <script>
+    //   window.onload = function() {
+    //   fetch('/api/get_user_status')  // 假设后端有这个API接口
+    //     .then(response => response.json())
+    //     .then(data => {
+    //       if (data.status === 1) {
+    //         // 用户角色可用，显示表单
+    //         document.getElementById('tableinfo').classList.remove('d-none');
+    //       } else {
+    //         // 用户角色不可用，显示提示信息
+    //         document.getElementById('roleMessage').classList.remove('d-none');
+    //       }
+    //     })
+    //     .catch(error => {
+    //       console.error('Error fetching role status:', error);
+    //       alert('获取角色状态时发生错误，请稍后重试。rrrr');
+    //     });
+    // };
+
+      $(document).ready(function () {
+        // 使用AJAX加载数据
+        $.ajax({
+          url: '/api/reserve',
+          type: 'GET',
+          dataType: 'json',
+          success: function (response) {
+            document.getElementById('tableinfo').classList.remove('d-none');
+            const tableHead = $('#tableHead');
+            const tableBody = $('#tableBody');
+
+            // 清空当前内容
+            tableHead.empty();
+            tableBody.empty();
+
+            // 动态生成表头
+            const headerRow = $('<tr></tr>');
+            response.columns.forEach(column => {
+              headerRow.append(`<th>${column}</th>`);
+            });
+            headerRow.append('<th>操作</th>'); // 添加操作列
+            tableHead.append(headerRow);
+            tableHead.append(headerRow);
+
+            // 动态生成表格行
+            response.data.forEach(item => {
+              const row = `
+              <tr>
+                <td>${item.id}</td>
+                <td>${item.room_en_name}</td>
+                <td>${item.date}</td>
+                <td>${item.start_time}</td>
+                <td>${item.end_time}</td>
+                <td>${item.category}</td>
+                <td>${item.item}</td>
+                <td>${item.number_of_people}</td>
+                <td>${item.reserve_user_name}</td>
+                <td>${item.reserve_user_phone}</td>
+
+                <td>
+                  <button class="btn btn-warning edit-btn" data-reserve_id="${item.reserve_id}"
+                                                            data-room_en_name="${item.room_en_name}"
+                                                            data-date="${item.date}"
+                                                            data-start_time="${item.start_time}"
+                                                            data-end_time="${item.end_time}"
+                                                            data-category="${item.category}"
+                                                            data-item="${item.item}"
+                                                            data-number_of_people="${item.number_of_people}"
+                                                            data-reserve_user_name="${item.reserve_user_name}"
+                                                            data-reserve_user_phone="${item.reserve_user_phone}"
+                  >编辑</button>
+                  <button class="btn btn-danger delete-btn" data-reserve_id="${item.reserve_id}">删除</button>
+                </td>
+              </tr>
+            `;
+              tableBody.append(row);
+            });
+
+            // 绑定删除按钮事件
+            $('.delete-btn').on('click', function () {
+              const deleteItemId = $(this).data('reserve_id'); // 获取ID
+              $('#deleteUserId').val(deleteItemId);
+              $('#deleteModal').modal('show'); // 显示模态框
+            });
+
+
+            // 编辑按钮的点击事件
+            $('.edit-btn').on('click', function () {
+              const reserve_id = $(this).data('reserve_id');
+              const room_en_name = $(this).data('room_en_name');
+              const date = $(this).data('date');
+              const start_time = $(this).data('start_time');
+              const end_time = $(this).data('end_time');
+              const category = $(this).data('category');
+              const item = $(this).data('item');
+              const number_of_people = $(this).data('number_of_people');
+
+              console.log(reserve_id);
+              console.log(room_en_name);
+
+              // 填充弹窗数据
+              $('#reserve_id').val(reserve_id);
+              $('#room_en_name').val(room_en_name);
+              $('#date').val(date);
+              $('#start_time').val(start_time);
+              $('#end_time').val(end_time);
+              $('#category').val(category);
+              $('#item').val(item);
+              $('#number_of_people').val(number_of_people);
+
+              // 显示弹窗
+              $('#editUserModal').modal('show');
+            });
+
+            // 提交编辑表单
+            $('#editReserveForm').on('submit', function (e) {
+              e.preventDefault();
+
+              const reserve_id = $('#reserve_id').val();
+              console.log(reserve_id);
+              const updatedData = {
+                room_en_name: $('#room_en_name').val(),
+                date: $('#date').val(),
+                start_time: $('#start_time').val(),
+                end_time: $('#end_time').val(),
+                category: $('#category').val(),
+                item: $('#item').val(),
+                number_of_people: $('#number_of_people').val(),
+                reserve_user_name: $('#reserve_user_name').val(),
+                reserve_user_phone: $('#reserve_user_phone').val(),
+              };
+
+              // 发送AJAX请求更新数据
+              $.ajax({
+                url: `/api/reserve/${reserve_id}`,
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(updatedData),
+                success: function (response) {
+
+                  let alertBox = $('#alertBox');
+                  alertBox.removeClass('alert-danger').addClass('alert-success');
+                  alertBox.text('更新成功！');
+                  // alertBox.show();
+                  alertBox.fadeIn().delay(1000).fadeOut(function () {
+                    $('#editUserModal').modal('hide');
+                    location.reload();
+                  });
+
+                  // $('#editUserModal').modal('hide');
+                  // // 重新加载表格数据
+                  // location.reload();
+                },
+                error: function (xhr, status, error) {
+                  console.error('更新失败:', error);
+                  // 使用 Swal.fire 显示错误弹窗
+
+                  // $('#exampleModal').modal('show');
+
+                  let alertBox = $('#alertBox');
+                  alertBox.removeClass('alert-success').addClass('alert-danger');
+                  alertBox.text(xhr.responseJSON.message);
+                  alertBox.show();
+
+                  // Swal.fire({
+                  //   icon: 'error',
+                  //   title: '更新失败',
+                  //   html: `<p>错误信息: ${xhr.responseJSON.message} </p>`,
+                  //   confirmButtonText: '关闭',
+                  // });
+                }
+              });
+            });
+
+
+
+          },
+          error: function (xhr, status, error) {
+            console.error('数据获取失败:', error);
+            // document.getElementById('tableinfo').classList.remove('d-none');
+            document.getElementById('roleMessage').classList.remove('d-none');
+            $('#roleMessage').text(xhr.responseJSON.message);
+          }
+        });
+
+
+        // 确认删除操作
+        $('#confirmDelete').on('click', function () {
+          const userId = $('#deleteUserId').val();
+          $.ajax({
+            url: `/api/reserve/${userId}`, // 使用ID进行删除
+            type: 'DELETE',
+            success: function () {
+
+              let alertBox = $('#alertDelete');
+              alertBox.removeClass('alert-danger').addClass('alert-success');
+              alertBox.text('Success');
+              // alertBox.show();
+              alertBox.fadeIn().delay(1000).fadeOut(function () {
+                $('#editUserModal').modal('hide');
+                location.reload();
+              });
+
+              // $('#deleteModal').modal('hide'); // 隐藏模态框
+              // location.reload(); // 刷新页面
+            },
+            error: function (xhr, status, error) {
+              console.error('删除失败:', error);
+              let alertBox = $('#alertDelete');
+              alertBox.removeClass('alert-success').addClass('alert-danger');
+              alertBox.text(xhr.responseText.message);
+              alertBox.show();
+              // Swal.fire({
+              //   icon: 'error',
+              //   title: '更新失败',
+              //   html: `<p>错误状态: ${xhr.status}</p><p>错误信息: ${xhr.responseText.message || error}</p>`,
+              //   confirmButtonText: '关闭',
+              // });
+            }
+          });
+        });
+
+
+      });
+    </script>
+
+  </div>
+
+</body>
+
+</html>
